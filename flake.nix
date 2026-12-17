@@ -4,9 +4,11 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     flake-utils.url = "github:numtide/flake-utils";
+    # Markdown slide compiler. Not following our nixpkgs: it needs a recent Rust toolchain.
+    mekuru.url = "github:petitstrawberry/mekuru";
   };
 
-  outputs = { self, nixpkgs, flake-utils }:
+  outputs = { self, nixpkgs, flake-utils, mekuru }:
     flake-utils.lib.eachDefaultSystem (system:
       let
         pkgs = import nixpkgs { inherit system; };
@@ -133,7 +135,7 @@
         };
 
         devShells.default = pkgs.mkShell {
-          packages = (commonPackagesDev pkgs) ++ [ texliveEnv pkgs.inkscape ];
+          packages = (commonPackagesDev pkgs) ++ [ texliveEnv pkgs.inkscape mekuru.packages.${system}.default ];
           shellHook = ''
             export TEXMFHOME=$PWD/texmf
             export TEXMFVAR=$PWD/.texlive-var
